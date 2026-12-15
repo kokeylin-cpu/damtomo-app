@@ -3,10 +3,31 @@
 <head>
 <meta charset="utf-8">
 <title>DAM★とも下載</title>
-<meta http-equiv="refresh" content="0; url=https://github.com/kokeylin-cpu/damtomo-app/releases/latest/download/damtomo-app-v11.apk">
-<script>location.replace("https://github.com/kokeylin-cpu/damtomo-app/releases/latest/download/damtomo-app-v11.apk");</script>
+<noscript><meta http-equiv="refresh" content="0; url=https://github.com/kokeylin-cpu/damtomo-app/releases/latest/download/damtomo-app-v11.apk"></noscript>
+<script>
+// 優先用 GitHub API 找最新版 Release 的 APK，檔名改版也不會失效；
+// API 失敗時退回目前的固定檔名連結，最後退回 Release 頁面。
+(function () {
+  var FALLBACK = "https://github.com/kokeylin-cpu/damtomo-app/releases/latest/download/damtomo-app-v11.apk";
+  var RELEASE_PAGE = "https://github.com/kokeylin-cpu/damtomo-app/releases/latest";
+  var timer = null;
+  function go(u) { if (timer) clearTimeout(timer); location.replace(u); }
+  try {
+    fetch("https://api.github.com/repos/kokeylin-cpu/damtomo-app/releases/latest", {
+      headers: { "Accept": "application/vnd.github+json" }
+    }).then(function (r) {
+      if (!r.ok) throw new Error("api " + r.status);
+      return r.json();
+    }).then(function (rel) {
+      var apk = (rel.assets || []).filter(function (a) { return /\.apk$/i.test(a.name); })[0];
+      go(apk && apk.browser_download_url ? apk.browser_download_url : FALLBACK);
+    }).catch(function () { go(FALLBACK); });
+    timer = setTimeout(function () { go(RELEASE_PAGE); }, 8000);
+  } catch (e) { go(FALLBACK); }
+})();
+</script>
 </head>
 <body>
-<p>正在前往下載…若未自動跳轉，請點：<a href="https://github.com/kokeylin-cpu/damtomo-app/releases/latest/download/damtomo-app-v11.apk">damtomo-app-v11.apk</a></p>
+<p>正在前往下載…若未自動跳轉，請點：<a href="https://github.com/kokeylin-cpu/damtomo-app/releases/latest/download/damtomo-app-v11.apk">damtomo-app-v11.apk</a>（或<a href="https://github.com/kokeylin-cpu/damtomo-app/releases/latest">最新版發佈頁面</a>）</p>
 </body>
 </html>
